@@ -1,0 +1,28 @@
+sigma, box, n, site losses, weighted 0.0 (72, 16, 64) 15 [0.00980289 0.05780117] 0.029002199720665235
+apex fraction sufficient for >2% after 5% allowance 0.2343780692772225
+101/100 range at 40 deg 0.17100755751992539 101.42201823042873
+witness [ 1.2  0.4 40. ]
+sigma, box, n, site losses, weighted 0.0 (96, 22, 64) 15 [0.01008882 0.05816548] 0.02931948637585684
+apex fraction sufficient for >2% after 5% allowance 0.2280484796368919
+101/100 range at 40 deg 0.17100755751992539 101.42201823042873
+witness [ 1.2  0.4 40. ]
+relative shift 0.01082169895898566
+sigma, box, n, site losses, weighted 0.3 (72, 16, 64) 15 [0.01238643 0.0706388 ] 0.03568737847537723
+apex fraction sufficient for >2% after 5% allowance 0.14876994073380143
+101/100 range at 40 deg 0.16680595397577488 98.81000490560092
+witness [ 1.2  0.4 40. ]
+sigma, box, n, site losses, weighted 0.3 (96, 22, 64) 15 [0.01274644 0.07107793] 0.036079036564983104
+apex fraction sufficient for >2% after 5% allowance 0.14239633884978084
+101/100 range at 40 deg 0.16680595397577488 98.81000490560092
+witness [ 1.2  0.4 40. ]
+relative shift 0.010855558432122936
+sigma, box, n, site losses, weighted 0.6 (72, 16, 64) 15 [0.02454874 0.11391418] 0.06029491639748672
+apex fraction sufficient for >2% after 5% allowance 0.0
+101/100 range at 40 deg 0.15482634499779482 91.38032662192597
+witness [ 1.2  0.4 40. ]
+sigma, box, n, site losses, weighted 0.6 (96, 22, 64) 15 [0.02525588 0.11438523] 0.06090761957515817
+apex fraction sufficient for >2% after 5% allowance 0.0
+101/100 range at 40 deg 0.15482634499779482 91.38032662192597
+witness [ 1.2  0.4 40. ]
+relative shift 0.010059548902832893
+Registered spatial tail PASS

@@ -1,0 +1,609 @@
+PC-4264 · Reviewed excerpts of the originating Codex tool transcript
+
+These excerpts preserve record order and UTC timestamps. They omit personal
+paths, account and session details, unrelated work, figure images, most
+third-party material, internal messages and independent review sessions.
+They are incomplete. Local shell helpers remain as recorded. Use the Python
+files and README.md in this package to run the calculation. The excerpts
+show the search, registration, code, failed convergence test and refinement.
+
+2026-12-16T20:55:43.138Z  tool call excerpt  [record 57]
+tools/lit/lit get 10.1103/physrevb.103.134426 arXiv:2103.13295 wu2015
+
+2026-12-16T20:55:59.796Z  tool output excerpt  [record 74]
+1. 2021 PRB Zhu +18: Muon spin relaxation and fluctuating magnetism in the pseudogap phase of YBa2Cu… [10.1103/physrevb.103.134426] c9 open
+2. 2022 Comptes Rendus Physiq… Bourges +2: Loop currents in quantum matter [10.5802/crphys.84] c57 open
+3. 2015 Nat. Commun. Wu +8: Incipient charge order observed by NMR in the normal state of YBa2Cu3Oy [10.1038/ncomms7438] local:wu2015
+
+2026-12-16T20:56:22.958Z  tool call excerpt  [record 88]
+$l find 'muon sites YBa2Cu3O7 dipolar muon'; $l find 'apical oxygen relaxation YBa2Cu3O6 NMR'; $l find 'magnetic fields orbital currents YBCO apical oxygen'
+
+2026-12-16T20:56:27.903Z  tool call excerpt  [record 94]
+$l fulltext 10.1038/ncomms8705 --grep 'mbarn|mb |100 K|150 K|correlation length|polarization'
+
+2026-12-16T20:56:33.125Z  tool call excerpt  [record 100]
+for key in mangin-thro2015 10.1103/physrevb.103.134426 wu2015 10.5802/crphys.84; do for q in refs cites; do $l $q $key -n 100 --kind any --out "$u/raw/\${key##*/}-$q.json"; done; done
+
+2026-12-16T20:56:47.393Z  tool call excerpt  [record 109]
+1. Reproduce all four Table II estimates in Zhu et al. pp. 3–4. Use their zero-field rate 1 ms⁻¹, gyromagnetic ratios and same-field approximation. Pass if all four round to the printed 0.1 s⁻¹. Numerical error below 10⁻⁸ s⁻¹. The measured rate is an order-of-magnitude input and the same-field assumption has uncontrolled systematic uncertainty. This checks only their conversion.
+
+2026-12-16T20:57:06.862Z  tool call excerpt  [record 124]
+cat > $u/zhu.py <<'PY'
+"""Reproduce Zhu et al., arXiv:2008.00145, pp. 3-4, Table II."""
+gamma_mu = 85.156e7  # rad / (s T)
+gamma_o = -3.6279e7
+
+if __name__ == "__main__":
+    for name, gamma, printed in (
+        ("63Cu", 7.1088e7, 7.0), ("137Ba", 2.988e7, 1.2),
+        ("17O", gamma_o, 1.8), ("89Y", -1.3155e7, 0.2),
+    ):
+        estimate = 1000 * (gamma / gamma_mu)**2
+        print(f"{name:5} {estimate:.7f} /s (printed {printed:.1f})")
+        assert round(estimate, 1) == printed
+    print("Table II PASS")
+PY
+${load("run")} "$u/zhu.py"
+
+2026-12-16T20:57:17.306Z  tool output excerpt  [record 133]
+63Cu  6.9688655 /s (printed 7.0)
+137Ba 1.2312059 /s (printed 1.2)
+17O   1.8150145 /s (printed 1.8)
+89Y   0.2386444 /s (printed 0.2)
+Table II PASS
+
+2026-12-16T20:57:34.085Z  tool call excerpt  [record 146]
+for k in 10.1126/sciadv.aao5235 10.1103/physrevlett.103.167002 10.1103/physrevb.66.134501 10.1103/physrevb.85.155130 10.1103/physrevb.96.214504; do $l fulltext $k --grep 'site|mT|apical|moment per|G/|4π'; done
+
+2026-12-16T21:00:10.713Z  tool call excerpt  [record 238]
+2. Validate the neutron and local-field conversion before cross-calibration. For periodic thin planar currents, check |M⊥|/m at (100), (010) and (020) against [Croft et al.](https://arxiv.org/abs/1709.06128) Table I(b) to 0.01, and the two 0.05 μB apical O fields against the OC1 reference (23.673, 24.626) G to 0.05 G. For finite correlation lengths require less than 1% change in the minimum field and the O(4) rate on enlarging the lattice and quadrature. Check each reported quadratic lower bound by positive semidefiniteness to relative 10⁻⁷. Allow 2% on field magnitudes for numerical uncertainty.
+3. Test the narrow claim that the observed low-temperature (100) neutron intensity plus polarization implies too much transverse muon noise for **any** mixture of the two mirror-even bilayer paths below. No amplitude is calibrated from muons. Use 100 K, transferring the neutron signal from y=6.85 to y=6.83 and bracketing the latter by the 93/105 K points. This transfer is an explicit hypothesis. Use a broad box of 0.6–1.8 mb/f.u. at (100), apparent tilt 22–58° at (1,0,0.25), transverse rms 0.45–1.50 mT and τ=3–15 ns. These spans allow a factor of two intensity loss, twice the quoted tilt error and both readings of Zhu's field convention. They are sensitivity assumptions, not confidence intervals. Pass for exclusion only if the lower bound on rms, reduced by 2%, exceeds 1.50 mT at *each* wire width 0, 0.3 and 0.6 Å. A surviving window, lack of precision, or violation of a conversion check fails this exclusion. Check (101) and NMR as additional predictions. Do not count unmatched NMR data as exclusions.
+
+   Use the OC1 planar triangles and closed paths Cu → Oₓ → apical O → Oᵧ → Cu in the same two quadrants, equal twin weights, Sonier et al. sites with weights 60/40, a common exponential time correlation, and Gaussian spatial correlations corresponding to intrinsic FWHM (0.016, 0.016, 0.62) r.l.u. Fold with Gaussian FWHM (0.08, 0.08, 0.2) for 4F1 and (0.0195, 0.0195, 0.2) for D7, using the in-plane value for unknown K acceptance. Vary the latter and site weights as sensitivities. Test mirror-odd admixture separately. Unmeasured changes of the muon site, form factor, L profile, magnetic background or intersample signal may dominate. No claim about *all* loop currents or a matched three-probe measurement follows.
+
+2026-12-16T21:01:12.371Z  tool call excerpt  [record 250]
+def moment(hkl, smear=0., domain=1):
+    """Magnetic amplitude M_perp in mu_B for each current basis vector."""
+    q = (2*np.pi/CELL) * np.atleast_2d(hkl)
+    j = np.zeros((len(q), 3, 4), dtype=complex)
+    for x, y, w in paths(domain):
+        d = y-x
+        phase = np.exp(1j*(q@((x+y)/2))) * np.sinc(q@d/(2*np.pi))
+        j += phase[:, None, None] * np.outer(d, w)
+    q2 = (q*q).sum(axis=1)
+    assert np.max(np.abs(np.einsum('ni,nij->nj', q, j))) < 2e-12
+    factor = -1j*np.exp(-.5*smear**2*q2)/(AREA*q2)
+    return factor[:, None, None]*np.cross(q[:, :, None], j, axis=1)
+
+
+
+[...]
+def controls():
+    peaks = np.array([[1,0,0], [0,1,0], [0,2,0]])
+    value = np.linalg.norm(moment(peaks)[:, :, 0], axis=1)
+    print('Croft (100) (010) (020) per triangle', value)
+    assert np.max(abs(value-[2.55, 2.55, 1.27])) < .01
+    cells, _ = grid(45, 3)
+    field = .05*10*field_per_cell((SITES['O4']-cells)*CELL, 1, 0, 16).sum(0)[:, 0]
+    print('OC1 comparison O4 at 0.05 mu_B (G)', field)
+    assert np.max(abs(field-[23.673, 24.626, 0])) < .05
+    print('Transfer controls PASS')
+
+2026-12-16T21:01:19.474Z  tool output excerpt  [record 255]
+Croft (100) (010) (020) per triangle [2.54647909 2.54647909 1.27323954]
+OC1 comparison O4 at 0.05 mu_B (G) [2.36732754e+01 2.46264533e+01 2.40089033e-15]
+Transfer controls PASS
+
+2026-12-16T21:02:17.248Z  tool call excerpt  [record 272]
+def extremum(m, norm, channels, low=22., high=58., odd=False):
+    """Minimize tr(m C) at unit intensity subject to an angular interval.
+
+    Dual multipliers by monotone bisection on the active constraint. If
+    two parities tie, mix the two limiting projectors to hit the angle.
+    """
+    m, norm, plane, vert = [block(a, odd) for a in (m, norm, *channels)]
+    def ground(a):
+        val, vec = eigh(a, norm)
+        return val[0], np.outer(vec[:, 0], vec[:, 0])
+
+
+[...]
+    slack = m-mult*d-value*norm
+    scale = max(np.linalg.norm(m), 1e-14)
+    assert np.linalg.eigvalsh(slack)[0] >= -1e-7*scale
+    assert abs(trace(norm, cov)-1) < 1e-7
+    assert abs(trace(m, cov)-value) <= 1e-7*max(abs(value), 1e-8)
+    assert np.linalg.eigvalsh(cov)[0] > -1e-10
+    angle = np.degrees(np.arctan(np.sqrt(2*trace(vert, cov)/trace(plane, cov))))
+    assert low-1e-6 <= angle <= high+1e-6
+    full = np.zeros((4, 4))
+    full[:len(cov), :len(cov)] = cov
+    return value, full, mult, angle, slack
+
+
+
+[...]
+await eval(load('cr'))('-u window.py > results.txt && tail -10 results.txt',{yield_time_ms:200})
+
+2026-12-16T21:02:31.002Z  tool output excerpt  [record 293]
+width, size, n, minimum B_T (mT), O4 (/s) 0.0 (14, 3, 24) 7 13.952285657402008 723.3853988730856
+width, size, n, minimum B_T (mT), O4 (/s) 0.0 (26, 5, 48) 11 13.952428862225709 723.6208240874522
+width, size, n, minimum B_T (mT), O4 (/s) 0.0 (14, 3, 24) 7 13.952285657402008 723.3853988730856
+width, size, n, minimum B_T (mT), O4 (/s) 0.0 (26, 5, 48) 11 13.952428862225709 723.6208240874522
+width, size, n, minimum B_T (mT), O4 (/s) 0.3 (14, 3, 24) 7 15.593315816892478 919.3986053669433
+width, size, n, minimum B_T (mT), O4 (/s) 0.3 (26, 5, 48) 11 15.593523516633185 919.6978516399308
+width, size, n, minimum B_T (mT), O4 (/s) 0.6 (14, 3, 24) 7 16.122413491416097 1882.344715576497
+width, size, n, minimum B_T (mT), O4 (/s) 0.6 (26, 5, 48) 11 16.127861921947872 1882.9583611011385
+Registered mixture exclusion PASS
+
+2026-12-16T21:03:45.350Z  tool call excerpt  [record 328]
+4. Follow-up to the field bound. Test without Redfield's fast-fluctuation approximation, using the stationary Gaussian Ornstein–Uhlenbeck realization of the same correlation functions. Require the lower bound on the longitudinal polarization loss averaged with the normalized exponential kernel of mean 1 μs at 4 mT to exceed 0.02 for **each** muon site, every τ in the box and the three widths, even sector. Allow 5% numerical uncertainty on this bound (compare the two lattice sizes as above). The threshold is twice the loss of a 10 ms⁻¹ exponential under that kernel, rounded up. Zhu's inferred rates give a comparison scale, conditional on seeing the full amplitude of both sites. No direct polarization trace is available here. Compute pointwise oxygen response floors and the neutron energy linewidth as predictions.
+
+2026-12-16T21:04:19.534Z  tool call excerpt  [record 339]
+def loss(b, norm, tilt, odd=False):
+    """1-s int exp(-st) P_z dt, uniform lower bound over tau and amplitude."""
+    total = b[0,0]+b[1,1]+b[2,2]
+    top = b[0,0]+b[1,1]
+    # Divide numerator and denominator by (gamma_mu * 1 mT)^2.
+    a = S*(S+1/LOW + (gamma_mu*LF)**2/(S+1/HIGH))/(gamma_mu*.001)**2
+    bottom = a*norm/MIN_MB + (1+2*S/(S+2/HIGH))*total
+    return extremum(top, bottom, tilt, odd=odd)[0]
+
+
+
+[...]
+await eval(load("cr"))("-u response.py > response.txt && tail -8 response.txt",{yield_time_ms:100})
+
+2026-12-16T21:05:05.016Z  tool output excerpt  [record 386]
+y,T, Fig.4 mT,ns, Eq.1/figure intercept (ms^-1), half field mT 6.77 95 0.65 16.0 9.804087942272 4.6 73.39471088355488
+y,T, Fig.4 mT,ns, Eq.1/figure intercept (ms^-1), half field mT 6.77 110 0.74 11.7 9.292012887441025 4.2 100.36883539631437
+y,T, Fig.4 mT,ns, Eq.1/figure intercept (ms^-1), half field mT 6.83 93 0.8 9.1 8.446598842572799 4.2 129.04564550954706
+y,T, Fig.4 mT,ns, Eq.1/figure intercept (ms^-1), half field mT 6.83 105 0.87 6.4 7.025528202135553 3.5 183.4867772088872
+ns, HWHM (micro-eV), neutron acceptance 3.0 0.21940398563333333 0.9995879008641082
+ns, HWHM (micro-eV), neutron acceptance 8.0 0.0822764946125 0.9998454315544889
+ns, HWHM (micro-eV), neutron acceptance 15.0 0.04388079712666667 0.9999175588251134
+smear, box, order, profile FWHM 0.0 (14, 3, 24) 7 (0.016, 0.016, 0.62)
+loss chain and apex 0.04748127919735112 0.34196822540306054
+allow odd, loss chain and apex 0.006524497305995874 0.0510549172024793
+min 101/100 ratios even, allow odd 0.5156511734111129 0.10736995825095799
+
+2026-12-16T21:05:53.337Z  tool call excerpt  [record 441]
+curl -fsSL --max-time 15 https://arxiv.org/pdf/1501.04919 -o "$u/raw/1501.pdf" && pdftotext -layout "$u/raw/1501.pdf" "$u/raw/1501.txt" && grep -in 'supplementary\\|components\\|tilt' "$u/raw/1501.txt" | tail -28
+
+2026-12-16T21:06:13.448Z  tool call excerpt  [record 459]
+5. Stress test after the even-sector calculation. Permit independent Gaussian mirror-odd modes, retaining equal powers in the two reflected loop orientations and their common spatial and temporal profile. Determine whether **all three central neutron numbers** (100, 101, apparent tilt) have a positive-semidefinite covariance witness within 10⁻⁶ absolute in mb and degrees for each width. If so, test whether the same 2% polarization-loss exclusion still holds with fixed 60/40 muon weights. Require stability within 2% of the population bound on a further lattice and quadrature enlargement and retain the 5% numerical allowance. Report the weight threshold. No inference of actual site populations.
+
+2026-12-16T21:06:35.558Z  tool call excerpt  [record 468]
+def mix(norm, peak, tilt):
+    # Both endpoints have unit (100) and the nominal apparent tilt.
+    kwargs = dict(low=40., high=40., odd=True)
+    lo, a, *_ = extremum(peak, norm, tilt, **kwargs)
+    neg_hi, b, *_ = extremum(-peak, norm, tilt, **kwargs)
+    hi = -neg_hi
+    print('101/100 range at 40 deg', lo, hi)
+    if not lo <= 1/3 <= hi:
+        return None
+    # A trace-minimal example by interpolation between feasible
+    # projectors is unnecessary. Any PSD witness suffices.
+    c = 1.2*((hi-1/3)*a+(1/3-lo)*b)/(hi-lo)
+    assert np.min(np.linalg.eigvalsh(c)) > -1e-10
+    plane, vertical = tilt
+    angle = np.degrees(np.arctan(np.sqrt(2*trace(vertical,c)/trace(plane,c))))
+    out = np.array([trace(norm,c), trace(peak,c), angle])
+    print('witness', out)
+    assert np.max(abs(out-[1.2,.4,40.])) < 1e-6
+    return c
+
+2026-12-16T21:06:46.183Z  tool output excerpt  [record 491]
+TypeError: matrices() missing 1 required positional argument: 'width'
+
+2026-12-16T21:06:49.504Z  tool call excerpt  [record 495]
+await eval(load("l"))(`sed -i 's/from model import covariance/from model import covariance, WIDTH/;s/matrices(smear, n)/matrices(smear, n, WIDTH)/' $u/parity.py`)
+await eval(load("cr"))("-u parity.py > parity.txt && tail -8 parity.txt",{yield_time_ms:100})
+
+2026-12-16T21:07:22.639Z  tool call excerpt  [record 506]
+## Derivation
+
+Represent $B=L X$, $L L^T=R$, with independent standard stationary Ornstein–Uhlenbeck variables $X_i$ of rate $\nu$. Work in real vector-valued $L^2$ of their stationary Gaussian law. Let $N$ have eigenvalue $n$ on normalized Hermite polynomials of total degree $n$. Write $A_H=\gamma H e_z\times$ and $A_B=\gamma B\times$ for the skew generators. Reversing both precession signs gives the same bound.
+
+The stationary-law-weighted conditional spin density, divided by that law, evolves from $e_z$ under $-\nu N + A_H + A_B$. This follows by applying the diffusion generator to the joint density, taking its first spin moment and using reversibility of the OU process. Its Laplace transform $f$ obeys
+
+$$
+(s+\nu N-A_H-A_B)f=e_z .
+$$
+
+The conditional mean spin has norm at most one pointwise, so $f$ is bounded by $1/s$, and $A_B f$ is square integrable. Projecting the equation onto the Hermite basis then gives $Nf\in L^2$, justifying the energy identity. Denote the degree-$n$ projection by $f_n$ and the constant part by $c=f_0$. Taking the scalar product with $f$ removes the skew terms,
+
+$$
+e_z^T c = \sum_n(s+n\nu)\|f_n\|^2 .
+$$
+
+Multiplication by a Gaussian coordinate only changes degree by one. The degree-one projection $\Pi_1$ gives
+$$
+A_B c=(s+\nu-A_H)f_1-\Pi_1 A_B f_2 .
+$$
+
+The norm of the first operator on the right is at most $\sqrt{(s+\nu)^2+(\gamma H)^2}$ by skew symmetry. The second term has norm at most $\gamma\sqrt{2r}\,\|f_2\|$. Indeed $\Pi_1 X_i f_2$ is the normalized Hermite lowering operation, with $\sum_i\|\Pi_1 X_i f_2\|^2=2\|f_2\|^2$. Use Cauchy–Schwarz over the columns of $L$, whose squared norms sum to $r$. A second Cauchy–Schwarz inequality with weights $s+\nu,s+2\nu$ yields
+
+$$
+c^T Kc=\|A_Bc\|^2\le D\,(e_z^T c-s|c|^2),\qquad K=\gamma^2(rI-R).
+$$
+
+Thus $e_z^T c\le e_z^T(sI+K/D)^{-1} e_z$ by Cauchy–Schwarz in that positive metric. Since $\mathcal L_s=1-s e_z^T c$,
+
+$$
+\mathcal L_s\ge e_z^T K(sD I+K)^{-1} e_z
+\ge \frac{e_z^T K e_z}{sD+\gamma^2 r}.
+$$
+
+The last step uses $0\le K\le\gamma^2rI$. This completes the bound.
+
+2026-12-16T21:07:26.816Z  tool output excerpt  [record 518]
+sigma, box, n, site losses, weighted 0.0 (26, 5, 48) 11 [0.00647827 0.05312825] 0.025138261258903
+witness [ 1.2  0.4 40. ]
+sigma, box, n, site losses, weighted 0.0 (40, 8, 64) 15 [0.00806785 0.05553565] 0.027054968998737303
+witness [ 1.2  0.4 40. ]
+relative shift 0.07084494312019951
+sigma, box, n, site losses, weighted 0.3 (26, 5, 48) 11 [0.00819731 0.06499668] 0.030917057084985437
+witness [ 1.2  0.4 40. ]
+sigma, box, n, site losses, weighted 0.3 (40, 8, 64) 15 [0.01020076 0.06790663] 0.03328311023982639
+witness [ 1.2  0.4 40. ]
+relative shift 0.07108870348329854
+sigma, box, n, site losses, weighted 0.6 (26, 5, 48) 11 [0.01627237 0.10717884] 0.05263495785451375
+witness [ 1.2  0.4 40. ]
+sigma, box, n, site losses, weighted 0.6 (40, 8, 64) 15 [0.02024239 0.11089944] 0.05650520845730397
+witness [ 1.2  0.4 40. ]
+relative shift 0.0684936965716112
+Registered parity test FAIL
+
+2026-12-16T21:07:35.922Z  tool call excerpt  [record 524]
+await eval(load("l"))(`cat > "$u/raw/investigate.py" <<'PY'
+from model import *
+from response import *
+from window import *
+norm, peak, tilt = matrices(0.,11,WIDTH)
+for k in ('chain','apex'):
+  for size in [(14,3),(26,5),(40,5),(26,8),(40,8),(48,10)]:
+    b=covariance(k,0.,*size)
+    print(k,size,loss(b,norm,tilt,True))
+    print(np.round((b[0,0]+b[1,1])[2:,2:],5))
+    print(np.round((b[2,2])[2:,2:],5))
+PY
+date -u`)
+await eval(load('cr'))('-c "exec(open(\'raw/investigate.py\').read())" > raw/diagnostic.txt && cat raw/diagnostic.txt',{yield_time_ms:100})
+
+2026-12-16T21:07:47.498Z  tool output excerpt  [record 537]
+chain (14, 3) 0.006524497305995874
+chain (26, 5) 0.0064782694516905045
+chain (40, 5) 0.007467330741059569
+chain (26, 8) 0.00699816938677332
+chain (40, 8) 0.008067847467110398
+chain (48, 10) 0.008783292874302271
+apex (14, 3) 0.05105491720247932
+apex (26, 5) 0.053128248969721736
+apex (40, 5) 0.05480769162165774
+apex (26, 8) 0.05377929205246109
+apex (40, 8) 0.055535651296177456
+apex (48, 10) 0.05648600368581851
+
+2026-12-16T21:08:04.697Z  tool call excerpt  [record 543]
+6. Independent larger-box test for the slowly decaying field of the odd apical modes. Compare (72,16) to (96,22) unit-cell half widths at fixed high-order quadrature. Require a population floor above 0.02 after 5% allowance and a shift below 2% at each width, as in check 5. Report both tests. This probes spatial truncation only.
+EOF
+cat > "$u/tail.py" <<'PY'
+"""Larger spatial boxes for parity.py, same hypotheses and accuracy threshold."""
+from parity import one
+
+if __name__ == '__main__':
+    passed = True
+    for s in (0., .3, .6):
+        medium, _ = one(s, (72,16,64), 15)
+        high, viable = one(s, (96,22,64), 15)
+        change = abs(medium/high-1)
+        print('relative shift', change)
+        passed &= viable and change < .02 and .95*high > .02
+    print('Registered spatial tail', 'PASS' if passed else 'FAIL')
+[...]
+await eval(load("cr"))("-u tail.py > tail.txt && tail -6 tail.txt",{yield_time_ms:100})
+
+2026-12-16T21:09:35.403Z  tool output excerpt  [record 567]
+sigma, box, n, site losses, weighted 0.0 (72, 16, 64) 15 [0.00980289 0.05780117] 0.029002199720665235
+sigma, box, n, site losses, weighted 0.0 (96, 22, 64) 15 [0.01008882 0.05816548] 0.02931948637585684
+relative shift 0.01082169895898566
+sigma, box, n, site losses, weighted 0.3 (72, 16, 64) 15 [0.01238643 0.0706388 ] 0.03568737847537723
+sigma, box, n, site losses, weighted 0.3 (96, 22, 64) 15 [0.01274644 0.07107793] 0.036079036564983104
+relative shift 0.010855558432122936
+sigma, box, n, site losses, weighted 0.6 (72, 16, 64) 15 [0.02454874 0.11391418] 0.06029491639748672
+
+2026-12-16T21:09:52.411Z  tool output excerpt  [record 582]
+sigma, box, n, site losses, weighted 0.6 (96, 22, 64) 15 [0.02525588 0.11438523] 0.06090761957515817
+apex fraction sufficient for >2% after 5% allowance 0.0
+101/100 range at 40 deg 0.15482634499779482 91.38032662192597
+witness [ 1.2  0.4 40. ]
+relative shift 0.010059548902832893
+Registered spatial tail PASS
+
+2026-12-16T21:34:02.650Z  tool call excerpt  [record 1149]
+cat >> README.md <<'MD'
+
+7. Separate dynamical check. Allow any finite number of independent standard Ornstein–Uhlenbeck and symmetric two-state modes at each site, with distinct correlation times in 3–15 ns. Prove the bound without a fast-fluctuation assumption. Check against the exact joint spin and telegraph resolvent on all sign states for longitudinal, transverse, noncollinear, weak and strong fields (at least 100 multi-rate cases). Require no lower-bound violation above 10⁻¹⁰ absolute, relative linear-system residual below 10⁻¹⁰, and agreement with a one-mode analytic response within 10⁻¹⁰. These checks test implementation. They do not identify a time law from experiment.
+
+8. Compare the mixed-mode superposition and a static specimen of single-orientation domains with the same full per-domain current covariance, allowing both parities and both overall current signs. Keep the spatial and neutron assumptions of check 5. Allow mode-dependent neutron acceptance between 0.9995 and 1, including the 1 meV illustrative energy window, and widen the equal-time tilt interval accordingly. Apply the bound separately at every site and domain before population averaging. Include reflected site partners, verify their mapping on a small lattice to relative 10⁻⁹, and use the two large boxes of check 6. Require both 60/40 loss floors to exceed 0.02 after 5% allowance at each width, and each averaged floor to change by less than 2% between boxes. Retain check 2's relative slack tolerance of 10⁻⁷. Test population sensitivity by giving the sufficient apical weight for each box, and test whether arbitrary weights of reflected partners and orientations also suffice. These are conditional sensitivity tests. A violation of the numerical criterion leaves that particular extension unresolved.
+
+2026-12-16T21:34:53.865Z  tool call excerpt  [record 1168]
+def partners():
+    # x,y are reflected about zero and z about 1/2. Compare all tensor
+    # entries, even the cross-parity entries omitted by the model.
+    error = 0.
+    for site in SITES_USED:
+        base = covariance(site, .3, 4, 2, 32, domains=(1,))
+        for bits in np.ndindex(2, 2, 2):
+            signs = 1 - 2*np.array(bits)
+            xyz = SITES[site]*signs + [0., 0., bits[2]]
+            actual = covariance(xyz, .3, 4, 2, 32, domains=(signs[0]*signs[1],))
+            mode = np.array([1, 1, signs[2], signs[2]])
+            want = base*np.outer(signs, signs)[:, :, None, None]*np.outer(mode, mode)
+            error = max(error, np.linalg.norm(actual-want)/np.linalg.norm(want))
+    print('partner and orientation mapping residual', error)
+    assert error < 1.e-9
+
+
+[...]
+await eval(load('cr'))('-u domains.py > domains.txt && tail -8 domains.txt',{yield_time_ms:100})
+
+2026-12-16T21:35:22.933Z  tool call excerpt  [record 1178]
+def direct(columns, nu, field):
+    """Solve one conditional spin per telegraph state, with uniform initial law."""
+    m = len(nu)
+    state = np.arange(2**m)
+    bits = 1 << np.arange(m)
+    signs = 1. - 2*((state[:, None] & bits) != 0)
+    q = -np.eye(len(state))*sum(nu)/2
+    for i, bit in enumerate(bits):
+        q[state, state ^ bit] = nu[i]/2
+    omega = gamma_mu*(signs @ columns.T + [0., 0., field])
+    # Scale by S so the solution is S times the Laplace transform.
+    matrix = np.kron(np.eye(len(q))-q/S, np.eye(3))
+    for i, (x,y,z) in enumerate(omega/S):
+        a = slice(3*i, 3*i+3)
+        matrix[a, a] -= np.array([[0., -z, y], [z, 0., -x], [-y, x, 0.]])
+    initial = np.tile([0., 0., 1.], len(state))
+    spin = np.linalg.solve(matrix, initial)
+    residual = np.linalg.norm(matrix @ spin-initial)/np.sqrt(len(state))
+    return 1-spin[2::3].mean(), residual
+
+
+[...]
+await eval(load('cr'))('-u modes.py > modes.txt && cat modes.txt')
+
+2026-12-16T21:35:52.864Z  tool call excerpt  [record 1196]
+cat >> README.md <<'MD'
+
+9. Additional neutron ratio test motivated by the chain-site extrema in check 8. Impose (101)/(100) ≤ 2/3, twice the approximate central ratio, allowing for acceptance on both peaks. Also report a looser 4/3 ceiling corresponding to independent factor-two shifts of numerator and denominator. Neither is an experimental confidence limit. Require the loss floor to exceed 0.02 after 5% allowance separately at both sites for all orientations and all wire widths, and less than 2% change of each site minimum between the two large boxes. Verify the joint semidefinite slack to relative 10⁻⁷ and the feasible central neutron witnesses already constructed with the elastic convention. Keep both the 60/40 test and the separate results if this stronger check fails. The question is whether a **conditional** test can dispense with assumed stopping fractions.
+
+2026-12-16T21:36:24.509Z  tool call excerpt  [record 1205]
+# Reconstruct the dual inequality from its two multipliers.
+    plane, vert = tilt
+    theta, sign = (LOWER,1.) if abs(angle-LOWER)<abs(angle-UPPER) else (UPPER,-1.)
+    angle_form = block(sign*(2*vert-np.tan(np.radians(theta))**2*plane), True)
+    check = a - value*d - alpha*angle_form - beta*ratio
+    ev = np.linalg.eigvalsh(check)[0]/np.linalg.norm(a)
+    assert min(alpha,beta)>=0 and ev >= -1.e-7
+    assert np.max(np.abs(cov[:2,2:])) < 1.e-10
+    assert np.linalg.eigvalsh(cov)[0] >= -1.e-10
+    assert abs(trace(d,cov)-1) < 1.e-7
+    assert abs(trace(a,cov)-value) < 1.e-7*value
+    test = trace(peak,cov)/trace(norm,cov)
+    actual_angle = np.degrees(np.arctan(np.sqrt(2*trace(vert,cov)/trace(plane,cov))))
+    assert test <= cap/ACCEPT+1.e-7
+    assert LOWER-1.e-6 <= actual_angle <= UPPER+1.e-6
+    return value, alpha, beta, ev, test, actual_angle
+
+2026-12-16T21:36:27.691Z  tool output excerpt  [record 1215]
+cores.py: OR3 on CPUs 4
+    0.11434418900309334 1.0944923229336234 21.995024079272945
+    0.1143441890030927 1.0944923229336407 21.995024079272945
+    0.11434418900309302 1.0944923229336307 21.995024079272945
+medium sufficient apical fraction (strict) [0. 0. 0.]
+large sufficient apical fraction (strict) [0. 0. 0.]
+population loss, after allowance, relative shift
+[0.0608834  0.06087525 0.06072531] [0.05783923 0.05783149 0.05768904] [0.01005968 0.01006312 0.01016548]
+Registered static-domain and rate test [ True  True  True]
+
+2026-12-16T21:36:29.937Z  tool call excerpt  [record 1219]
+await eval(load("cr"))('-u ratio.py --save raw/domain_covariances.npz > ratio.txt && tail -8 ratio.txt',{yield_time_ms:100})
+
+2026-12-16T21:36:35.896Z  tool output excerpt  [record 1231]
+medium sufficient apical fraction (strict) [0.23466156 0.23476556 0.23656758]
+large sufficient apical fraction (strict) [0.22832935 0.22843283 0.23018985]
+[0.02929985 0.02929599 0.02923019] [0.02783486 0.02783119 0.02776868] [0.01082496 0.01082793 0.01092544]
+medium sufficient apical fraction (strict) [0.14898975 0.14910799 0.15121204]
+large sufficient apical fraction (strict) [0.14261391 0.1427314  0.14478343]
+[0.03605558 0.03605078 0.03596686] [0.0342528  0.03424824 0.03416851] [0.01085875 0.01086186 0.01096121]
+medium sufficient apical fraction (strict) [0. 0. 0.]
+large sufficient apical fraction (strict) [0. 0. 0.]
+[0.0608834  0.06087525 0.06072531] [0.05783923 0.05783149 0.05768904] [0.01005968 0.01006312 0.01016548]
+
+2026-12-16T21:37:09.244Z  tool output excerpt  [record 1254]
+[0.0958052  0.08272058]] [[0.01172605 0.01060242]
+ [0.09598871 0.08292345]]
+after allowance, relative shift
+[[0.01113975 0.0100723 ]
+ [0.09118927 0.07877728]] [[0.02115724 0.02441621]
+
+2026-12-16T21:37:26.227Z  tool call excerpt  [record 1265]
+cat >> README.md <<'MD'
+
+10. Population sensitivity after the thin-wire chain test in check 9. With the original neutron box of check 8, test all apical fractions at least 24%, rounding up the worst threshold across boxes. Then test fractions at least 13% with the extra 2/3 ceiling and 16% with the 4/3 ceiling. Require the 2% loss floor after 5% allowance and the 2% spatial stability criterion for the population averages on each whole interval. These are follow-up tests chosen from the individual-site calculations, without independent data.
+
+    For a converse check, construct a thin-wire, all-chain example with (100) = 0.6 mb/f.u., tilt = 22°, (101)/(100) ≤ 2/3 and τ = 3 ns. Use the 1 meV width for each channel. Require a common positive-semidefinite covariance at both boxes, neutron residual ≤ 10⁻⁶, and an analytic **upper** loss estimate below 2% even after a 5% upward allowance in each box. If the first two boxes differ by ≥2%, compare the larger one to (112,26), keeping the same covariance, and retain both tests. Cross-check the upper loss inequality in the finite-state test within 10⁻¹⁰. This tests whether the 2% threshold itself can hold for all populations. It does not establish a fit to muon data.
+
+2026-12-16T21:38:22.107Z  tool call excerpt  [record 1275]
+## A bound in both directions
+
+At one site write $B(t)=\\sum_i L_i X_i(t)$ with real vectors $L_i$ in tesla. The $X_i$ are independent stationary scalar processes of unit variance. Each is either a standard Ornstein–Uhlenbeck diffusion with decay rate $\\nu_i$ or a symmetric sign switching at rate $\\nu_i/2$. In both cases the autocorrelation is $\\exp(-\\nu_i |t|)$. We allow different rates and different field directions. The spin starts along the longitudinal field axis, independently of these processes.
+
+Use [the original loss observable and precession convention](polarization.md). Put $R=\\sum_i L_iL_i^T$, $r=\\operatorname{tr}R$, $T=R_{xx}+R_{yy}$, $\\nu_*=\\min_i\\nu_i$ and
+$$
+D=\\max_i\\left(s+\\nu_i+\\frac{(\\gamma H)^2}{s+\\nu_i}\\right)
+   +\\frac{2\\gamma^2 r}{s+2\\nu_*}.
+$$
+For any finite collection,
+$$
+\\frac{\\gamma^2 T}{sD+\\gamma^2r}\\ \\le\\ \\mathcal L_s\\ \\le\\
+\\frac{\\gamma^2 T}{s(s+\\nu_*)+\\gamma^2 T}.
+$$
+
+To prove this, use the product orthonormal basis of normalized Hermite polynomials for the Gaussian coordinates and $1,X_i$ for each sign. Index functions by multi-indices $k$, with entries 0 or 1 on sign coordinates. The negative Markov generator $N$ has eigenvalues $\\nu\\cdot k$. For signs this follows by applying the flip generator to $X_i$. Both processes are reversible. Thus the same conditional-spin argument gives
+$$
+(s+N-A_H-A_B) f=e_z,\\qquad e_z^T c=\\sum_k(s+\\nu\\cdot k)|f_k|^2,\\qquad c=\\mathbb E f.
+$$
+Here $f_k$ are expansion coefficients. The bound $|f|\\le1/s$ makes $A_B f$ square integrable, and the projected equations then put $Nf$ in the same space.
+
+Let $\\Pi_j$ project onto total degree $j$. Multiplying by a sign toggles its index and multiplying by a Gaussian coordinate raises or lowers its index by one. Consequently
+$$
+A_B c=(s+N-A_H)\\Pi_1 f-\\Pi_1 A_B\\Pi_2 f,\\qquad
+\\sum_i\\|\\Pi_1 X_i\\Pi_2 f\\|^2=2\\|\\Pi_2 f\\|^2 .
+$$
+Indeed the squared lowering coefficient is $k_i$ for both types of modes. For a fixed $i$ distinct indices still give orthogonal outputs. The second term has norm at most $|\\gamma|\\sqrt{2r}\\,\\|\\Pi_2 f\\|$. On the degree-one coordinate $i$, skew symmetry bounds the squared norm of $s+N-A_H$ by $(s+\\nu_i)^2+(\\gamma H)^2$. Dividing by the energy weight $s+\\nu_i$ gives the maximum in $D$. The degree-two weight is at least $s+2\\nu_*$. Applying Cauchy–Schwarz to these two contributions gives
+$$
+c^T\\gamma^2(rI-R)c\\le D(e_z^T c-s|c|^2).
+$$
+The positive-metric argument of the original proof yields the lower bound. For the upper bound, the degree-zero equation gives
+$$
+\\mathcal L_s=\\langle A_B e_z,\\Pi_1 f\\rangle,\\qquad
+(s+\\nu_*)\\|\\Pi_1 f\\|^2\\le e_z^T c-s|c|^2\\le\\mathcal L_s(1-\\mathcal L_s)/s.
+$$
+Use $\\|A_B e_z\\|^2=\\gamma^2 T$ and Cauchy–Schwarz. This also covers zero transverse fields.
+
+Countably many modes of finite summed variance follow by truncation, using the supremum and infimum in place of extrema. The fields converge in mean square. For two fields coupled on the same space, the difference between spin trajectories at time $t$ is bounded by $|\\gamma|$ times the time integral of the field difference in norm, by orthogonality of spin propagation. Thus the expected spins converge at fixed time and bounded convergence applies to the exponential average. With finite spatial correlation lengths the lattice transfer has finite variance because its closed-cell fields decay at least as inverse distance cubed and the spatial correlation kernel is summable.
+
+[The direct test](modes.py) works in the sign-state basis. It solves one three-component precession equation per sign configuration coupled by the actual flip rates. For a single transverse mode of amplitude $b$, eliminating the two opposite conditional spins gives loss $\\gamma^2 b^2/[s(s+\\nu+(\\gamma H)^2/(s+\\nu))+\\gamma^2 b^2]$. This tests both the factor of two in the flip convention and the frequency units. The result does not apply to arbitrary non-Markov processes merely because their autocorrelation is exponential.
+
+2026-12-16T21:38:25.084Z  tool output excerpt  [record 1286]
+cores.py: OR3 on CPUs 4
+[[0.02822409 0.02554882]
+ [0.11573726 0.11387327]] [[0.02883759 0.02619327]
+ [0.11617945 0.11434419]]
+after allowance, relative shift
+[[0.02739571 0.0248836 ]
+ [0.11037048 0.10862698]] [[0.02127428 0.02460347]
+ [0.0038061  0.00411846]]
+Registered site-independent test [False False]
+
+2026-12-16T21:39:06.877Z  tool call excerpt  [record 1297]
+# Equal orientation power, or equiprobable reflected domains.
+    mat = matrices(0., 15, WIDTH)
+    norm, peak, (plane, vertical) = mat
+    medium, large = [(a+b)/2 for a,b in zip(chain[::2],chain[1::2])]
+    accept = erfcx(.6582119569/(LOW*1.e9)*np.sqrt(4*np.log(2))/1000)
+    witness = joint(large, mat, 2/3, transverse=True)*.6/accept
+    sf100, sf101 = accept*trace(norm,witness), accept*trace(peak,witness)
+    tilt = np.degrees(np.arctan(np.sqrt(2*trace(vertical,witness)/trace(plane,witness))))
+    print('all-chain covariance, mu_B squared')
+    print(np.array2string(witness,precision=15))
+    print('accepted 100, 101, tilt',sf100,sf101,tilt)
+    assert np.linalg.eigvalsh(witness)[0]>-1e-10
+    assert max(abs(sf100-.6), abs(tilt-22.), sf101/sf100-2/3) < 1.e-6
+
+    def upper(b):
+        transverse = trace(b[0,0]+b[1,1],witness)
+        w2 = (gamma_mu*.001)**2*transverse
+        bound = w2/(S*(S+1/LOW)+w2)
+        print('transverse rms mT, loss upper, with allowance',np.sqrt(transverse),bound,1.05*bound)
+        return bound
+    a, b = map(upper, (medium,large))
+    shift = abs(a/b-1)
+    success = max(a,b)*1.05 < .02
+    print('relative drift, original pair passes',shift,success and shift<.02)
+    if shift >= .02:
+        third = covariance('chain', 0.,112,26,64)
+        c = upper(third)
+        shift = abs(b/c-1)
+        success &= c*1.05 < .02
+        print('relative drift, enlarged pair', shift)
+    print('Registered converse test', 'PASS' if success and shift<.02 else 'FAIL')
+
+
+[...]
+await eval(load('cr'))('-u modes.py > modes.txt && cat modes.txt && '+load("run")+" -u population.py --load raw/domain_covariances.npz > population.txt && tail -15 population.txt",{yield_time_ms:1000})
+
+2026-12-16T21:39:13.214Z  tool output excerpt  [record 1310]
+5 modes, T, upper, direct, matrix, scalar, uniform 0.0001 9.237498267295864e-05 6.313802731727769e-05 1.8695451431918295e-05 1.8695408499752704e-05 1.8687765078208207e-05
+5 modes, T, upper, direct, matrix, scalar, uniform 0.003 0.07659058844855247 0.04887441707906326 0.01648790123873549 0.016459332559166432 0.016452733847384278
+5 modes, T, upper, direct, matrix, scalar, uniform 0.03 0.8556181022798336 0.7430442269053621 0.48840186406658487 0.402315903858968 0.4022607091339463
+5 modes, T, upper, direct, matrix, scalar, uniform 0.3 0.998516019434033 0.992153194299306 0.9685051258390134 0.6839485826142931 0.6839471775080316
+multi-rate checks, worst relative residual, analytic error, inequality violation
+240 1.2841158269184302e-13 9.614531393253856e-14 9.614531393253856e-14
+Registered telegraph comparison PASS
+
+2026-12-16T21:39:39.761Z  tool call excerpt  [record 1332]
+cat >> README.md <<'MD'
+
+11. Separate test prompted by the failed 2% universal threshold. For every stopping fraction and each of the two neutron ratio ceilings from check 9, compare the loss to that of a full-amplitude 10 ms⁻¹ exponential. At s = 10⁶ s⁻¹ the reference is exactly 1/101. Require all individual site and orientation floors to exceed 1/101 after 5% allowance and to change by <2% from (96,22) to (112,26) at each wire width. Keep both the 2% failure and the all-chain converse check. This is an alternative physical comparison scale, without a claim to a direct experimental confidence limit.
+
+2026-12-16T21:39:58.167Z  tool call excerpt  [record 1343]
+def check(store=None):
+    rate = 10.e3  # per second
+    ref = rate/(rate+S)
+    print('Full-amplitude 10/ms reference',ref)
+    print('wire width, site, direction, loss at 96, loss at 112, 112 with allowance, drift')
+    print('columns: 101/100 <= 2/3 and <= 4/3')
+    passed = np.ones(2, dtype=bool)
+    worst = np.ones(2)
+    change = np.zeros(2)
+    for smear in WIDTHS:
+        mat = matrices(smear, 15, WIDTH)
+        for site in SITES_USED:
+            # Apex partners coincide by reflection (also checked in domains.py).
+            for direction in (1,-1) if site == 'chain' else (1,):
+                if store is None:
+                    b = covariance(site, smear, 96, 22, 64, domains=(direction,))
+                else:
+                    b = store[f'{smear}_96_{site}_{direction}']
+                c = covariance(site, smear, 112, 26, 64, domains=(direction,))
+                lo, hi = [np.array([joint(t, mat, cap)[0] for cap in (2/3,4/3)]) for t in (b,c)]
+                drift = abs(lo/hi-1)
+                print(smear, site, direction, lo, hi, .95*hi, drift)
+                change = np.maximum(change,drift)
+                worst = np.minimum(worst,.95*hi)
+                passed &= (.95*hi>ref) & (drift<.02)
+    print('worst loss with allowance and largest relative drift', worst, change)
+    print('Registered exponential reference test', passed)
+
+
+[...]
+await eval(load('cr'))('-u reference.py --load raw/domain_covariances.npz > reference.txt && cat reference.txt',{yield_time_ms:250})
+
+2026-12-16T21:40:02.818Z  tool output excerpt  [record 1347]
+[[4.013505650701237e-03 3.813154446605090e-04 0.000000000000000e+00
+  0.000000000000000e+00]
+ [3.813154446605090e-04 3.622804624960157e-05 0.000000000000000e+00
+  0.000000000000000e+00]
+ [0.000000000000000e+00 0.000000000000000e+00 2.695619870642354e-03
+  1.308919594408707e-03]
+ [0.000000000000000e+00 0.000000000000000e+00 1.308919594408707e-03
+  6.355757068294606e-04]]
+accepted 100, 101, tilt 0.6 0.4 22.0
+transverse rms mT, loss upper, with allowance 2.3322576362577236 0.011660310404788064 0.012243325925027467
+transverse rms mT, loss upper, with allowance 2.357602913763171 0.011912083681828028 0.01250768786591943
+relative drift, original pair passes 0.021135956039668002 False
+transverse rms mT, loss upper, with allowance 2.3641824139034493 0.011977866462748728 0.012576759785886165
+relative drift, enlarged pair 0.00549202824436934
+Registered converse test PASS
+
+2026-12-16T21:41:48.786Z  tool output excerpt  [record 1427]
+cores.py: OR3 on CPUs 4
+Full-amplitude 10/ms reference 0.009900990099009901
+wire width, site, direction, loss at 96, loss at 112, 112 with allowance, drift
+columns: 101/100 <= 2/3 and <= 4/3
+0.0 chain 1 [0.01184191 0.01060242] [0.01190659 0.01067003] [0.01131126 0.01013653] [0.00543197 0.00633675]
+0.0 chain -1 [0.01172605 0.01062736] [0.01179087 0.01069496] [0.01120132 0.01016021] [0.00549671 0.00632022]
+0.0 apex 1 [0.09598871 0.08292345] [0.09603663 0.08297642] [0.0912348 0.0788276] [0.00049905 0.00063842]
+0.3 chain 1 [0.01487725 0.01334672] [0.01495862 0.01343198] [0.01421069 0.01276038] [0.00543962 0.00634753]
+0.3 chain -1 [0.01474936 0.01339209] [0.01483096 0.01347736] [0.01408941 0.0128035 ] [0.00550192 0.00632683]
+0.3 apex 1 [0.11388693 0.09899304] [0.1139436  0.09905646] [0.10824642 0.09410364] [0.00049733 0.00064026]
+0.6 chain 1 [0.02899934 0.02619327] [0.02915849 0.02636143] [0.02770056 0.02504336] [0.00545794 0.0063793 ]
+0.6 chain -1 [0.02883759 0.02631998] [0.02899772 0.02648845] [0.02754783 0.02516403] [0.00552198 0.00636016]
+0.6 apex 1 [0.11617945 0.11434419] [0.11629446 0.1144666 ] [0.11047974 0.10874327] [0.00098898 0.00106943]
+worst loss with allowance and largest relative drift [0.01120132 0.01013653] [0.00552198 0.0063793 ]
+Registered exponential reference test [ True  True]
